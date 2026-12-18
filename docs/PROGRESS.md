@@ -1,37 +1,61 @@
-# Admin + POS progress
+# Admin and POS progress
 
-## Phase 1 — Staff/RBAC, audit, shell, shared table
+## Repository and database
 
-**Status:** Existing checkpoint from the prior turn. Its available checks were recorded in `docs/ADMIN_POS_AUDIT.md`: TypeScript, Prisma validation, six unit tests, and production build passed. Database migration was not applied because the old local PostgreSQL credentials were rejected. Known gaps are listed in the audit file.
+The project has a local Git repository on `feature/admin-pos`. The initial baseline was `e0bc69f` and the earlier blocker checkpoint was `b5afc2e`.
 
-## Housekeeping
+Docker Desktop is now running. The old Compose volume contained a database with different credentials, so the project uses a new named volume, `niaa_admin_pos_pgdata`. The old volume was preserved. PostgreSQL is available on `127.0.0.1:5433`.
 
-**Status:** Complete.
+The repository lacked an initial migration. Added `20261215000000_initial` so a fresh database can apply the migration chain. Existing databases that already contain the original tables require a reviewed Prisma baseline before applying this migration.
 
-- Initialized this project as its own local Git repository and created the requested `feature/admin-pos` branch. Baseline commit: `e0bc69f chore: baseline Niaa Boutique project`.
+## Phase 1
 
-- Added local ignore rules for `.env*` (retaining `.env.example`), `node_modules`, `.next`, `.next-dev`, and upload/build artifacts.
-- Configured the project Postgres container for `127.0.0.1:5433`, leaving port 5432 free, with a health check.
-- Updated `.env.example` and the local ignored `.env` to use the project development database on port 5433.
-- Docker CLI and Compose are installed, but the Docker Desktop Linux engine pipe is not available.
+The prior checkpoint implemented staff roles, audit log, the admin shell, shared table and public settings allowlist. The audit lists remaining gaps. The fresh database was migrated and seeded with an OWNER and 60 products / 186 variants.
 
-Command results from this continuation:
+## Catalog and inventory
+
+**Status: in progress.**
+
+- Added category and collection models, product lifecycle and SEO fields, variant barcode, cost, GST and HSN fields, image alternative text, stock movements and reservations.
+- Added a catalog workspace in the existing Products tab for editing, collections, CSV preview/import/export, bulk lifecycle changes, stock takes, duplication and the stock ledger.
+- Added transactional stock changes and reservations. Legacy checkout, payment completion, refund restocking and maintenance expiry now use the inventory ledger. Made to order items do not reserve stock.
+- Added opening balances for existing variants in the migration and updated the seed to record stock changes.
+- Remaining work includes dedicated adjustment workflows, broader catalog validation and full integration with the planned payment and POS flows. CSV imports run product by product and can partially complete if a later row fails.
+
+Actual command results in this continuation
 
 ```text
-docker --version                 -> Docker version 29.6.1, build 8900f1d
-docker compose version           -> Docker Compose version v5.3.0
-docker info --format ...          -> failed: Docker Desktop Linux engine pipe not found
-docker compose up -d db           -> failed: could not connect to Docker API; engine pipe not found
-port 5432 reachable               -> false
-port 5433 reachable               -> false
+docker compose ps                         -> db healthy, 127.0.0.1:5433
+prisma migrate deploy                     -> 8 migrations applied successfully
+npm run seed                              -> Seeded 60 products and 186 variants
+tsc --noEmit                              -> exit 0
+inventory concurrency test                -> 1 passed, 0 failed
 ```
 
-The required database is not available yet. Docker Desktop must be running with its Linux engine before database migrations, seeding, or any further database-backed implementation can safely continue.
+The first concurrency run exposed the Prisma transaction pool wait limit. The test now waits for all transactions and uses a longer transaction acquisition timeout. It verifies 7 successful reservations out of 20 attempts against 7 units.
 
-## Phase 2 — Inventory/catalog
+## Orders, payments and POS foundations
 
-**Status:** BLOCKED before implementation. The user-provided continuation explicitly requires a real PostgreSQL database and says to stop if Docker/database remains unavailable. No schema changes or fake DB-backed tests were made. Start Docker Desktop's Linux engine, then rerun `docker compose up -d db`; after it reports healthy, continue with migrations, seed, and Phase 2.
+**Status: in progress.**
 
-## Phases 3–6
+- Added integer paise helpers, inclusive GST calculations and Indian financial year handling. Added transactional invoice numbering and order fields.
+- Added payment records and an email outbox. The shared completion transaction commits stock, records tenders, allocates an invoice and creates notification records. Legacy Razorpay completion calls this service.
+- Added UPI link and QR generation and a provider registry. The registry is not yet connected to the storefront checkout or payment settings.
+- Added POS shifts, held bill storage and a transactional POS sale service with split tender support, sale idempotency and cash reconciliation. The cashier interface, partial payments and returns remain incomplete.
+- Removed the implicit GST rate from the legacy invoice display. Product level tax snapshots and full place of supply invoicing remain outstanding.
+- Installed Playwright and Chromium. Added main landmarks to storefront pages and corrected existing browser test selectors to match the rendered headings and alerts.
 
-**Status:** Not started; waiting on the same database blocker.
+Actual checks
+
+```text
+tsc --noEmit                              -> exit 0
+npm run build                              -> exit 0
+domain and PostgreSQL tests               -> 8 passed, 0 failed
+npm run e2e                               -> 5 passed, 0 failed
+```
+
+The browser suite currently covers the existing storefront. It does not yet cover the requested UPI, POS and CMS journeys. The database tests use temporary fixtures and allocate invoice numbers in the local development sequence.
+
+## Remaining work
+
+The full continuation brief is incomplete. The audit’s remaining items, UPI checkout and verification screens, payment settings, full order and invoice workflows, POS interface, CMS, reporting, integration management and the requested end to end journeys remain outstanding. No live external integrations have been verified.

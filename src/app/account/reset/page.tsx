@@ -2,4 +2,4 @@
 function Form(){const t=useSearchParams().get("token")||"",[ok,setOk]=useState(false),[e,setE]=useState("")
  return <form className="px-6 md:px-16 pb-24 max-w-md grid gap-6" onSubmit={async x=>{x.preventDefault();const r=await fetch("/api/account/reset",{method:"POST",body:JSON.stringify({token:t,password:new FormData(x.currentTarget).get("password")})});r.ok?setOk(true):setE((await r.json()).error)}}>
  <input name="password" type="password" minLength={8} required placeholder="New password" className="bg-transparent border-b border-plum/30 py-3"/><button className="bg-orchid text-pearl py-4 rounded-full text-xs tracking-[.22em] uppercase">Set new password</button><p role="alert" className="text-orchid">{e}</p>{ok&&<p className="font-serif text-2xl">Password updated. <Link href="/account" className="underline underline-offset-8">Sign in</Link></p>}</form>}
-export default function R(){return <Frame><Head eyebrow="Account" title="Choose a new" em="password"/><Suspense><Form/></Suspense></Frame>}
+export default function R(){return <Frame><main><Head eyebrow="Account" title="Choose a new" em="password"/><Suspense><Form/></Suspense></main></Frame>}

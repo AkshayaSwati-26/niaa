@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { hash } from "../src/lib/auth";
+import { moveStock } from "../src/lib/inventory";
 
 const db = new PrismaClient();
 type ProductSeed = {
@@ -82,8 +83,9 @@ async function main() {
   await db.staff.upsert({ where: { email: legacyAdmin.email }, update: { name: legacyAdmin.email.split("@")[0], role: "OWNER", active: true }, create: { id: legacyAdmin.id, name: legacyAdmin.email.split("@")[0], email: legacyAdmin.email, passwordHash: legacyAdmin.passHash, role: "OWNER", legacyAdminId: legacyAdmin.id } });
   const now = Date.now();
   for (const [index, product] of products.entries()) {
+    const category = await db.category.upsert({ where: { slug: product.category }, update: {}, create: { slug: product.category, name: product.category[0].toUpperCase() + product.category.slice(1) } });
     const fields = {
-      title: product.title, description: product.description, category: product.category, price: product.price,
+      title: product.title, description: product.description, category: product.category, categoryId: category.id, price: product.price,
       comparePrice: product.comparePrice ?? null, madeToOrder: product.madeToOrder ?? false, leadDays: product.leadDays ?? 0,
       bestSeller: product.bestSeller ?? false, newArrival: product.newArrival ?? false, fabric: product.fabric, work: product.work,
       occasion: product.occasion, colours: JSON.stringify(product.colours),
@@ -93,8 +95,11 @@ async function main() {
     };
     const saved = await db.product.upsert({ where: { slug: product.slug }, update: fields, create: { slug: product.slug, ...fields } });
     const variants = variantsFor(product);
-    for (const variant of variants) await db.variant.upsert({ where: { sku: variant.sku }, update: { productId: saved.id, size: variant.size, stock: variant.stock }, create: { ...variant, productId: saved.id } });
-    await db.variant.deleteMany({ where: { productId: saved.id, sku: { notIn: variants.map((variant) => variant.sku) } } });
+    for (const variant of variants) await db.$transaction(async tx => {
+      const existing = await tx.variant.findUnique({ where: { sku: variant.sku } });
+      const row = existing ?? await tx.variant.create({ data: { ...variant, stock: 0, productId: saved.id } });
+      if (variant.stock !== row.stock) await moveStock(tx, { variantId: row.id, delta: variant.stock - row.stock, expectedStock: row.stock, reason: existing ? "SEED_ADJUSTMENT" : "OPENING", reference: saved.id });
+    });
   }
   console.log(`Seeded ${products.length} products and ${products.reduce((count, product) => count + product.sizes.length, 0)} variants. Placeholder art is in public/placeholders/.`);
 }

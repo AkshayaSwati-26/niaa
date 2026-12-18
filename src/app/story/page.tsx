@@ -19,7 +19,7 @@ const steps = [
 
 export default function Story() {
   const reduced = useReducedMotion();
-  return <Frame>
+  return <Frame><main>
     <Head eyebrow="Our story" title="Where craft meets" em="grace" sub="The care behind each handmade piece, and the people who bring it to life." />
     <section className="grid items-center gap-12 px-6 py-10 md:grid-cols-2 md:gap-20 md:px-16 md:py-20">
       <div className="relative mx-auto aspect-[4/5] w-full max-w-md">
@@ -65,5 +65,5 @@ export default function Story() {
     </section>
 
     <section className="px-6 py-16 text-center md:py-20"><p className="font-serif text-3xl text-plum">Let’s make something personal.</p><div className="mt-7 flex flex-wrap justify-center gap-4"><Link href="/bridal" className="rounded-full bg-orchid px-8 py-3 text-xs uppercase tracking-widest text-pearl transition hover:bg-plum focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">Begin your design</Link><Link href="/shop" className="rounded-full border border-gold px-8 py-3 text-xs uppercase tracking-widest text-plum transition hover:bg-peach/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">Explore collections</Link></div></section>
-  </Frame>;
+  </main></Frame>;
 }
