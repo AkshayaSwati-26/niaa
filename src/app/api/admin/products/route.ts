@@ -1,0 +1,7 @@
+import {NextResponse} from "next/server";import {z} from "zod";import {db} from "@/lib/db";import {admin} from "@/lib/auth"
+export const PS=z.object({slug:z.string().regex(/^[a-z0-9-]+$/),title:z.string().min(2),description:z.string(),category:z.string(),price:z.number().int().positive(),comparePrice:z.number().int().positive().nullish(),bestSeller:z.boolean().default(false),newArrival:z.boolean().default(false),fabric:z.string().max(120).nullish(),work:z.string().max(120).nullish(),occasion:z.string().max(120).nullish(),colours:z.array(z.string()).default([]),
+ madeToOrder:z.boolean().default(false),leadDays:z.number().int().min(0).default(0),active:z.boolean().default(true),video:z.string().max(300).nullish(),images:z.array(z.string()).default([]),details:z.record(z.string()).default({}),
+ variants:z.array(z.object({size:z.string(),sku:z.string(),stock:z.number().int().min(0)})).min(1)})
+export const GET=admin(async()=>NextResponse.json(await db.product.findMany({include:{variants:true},orderBy:{createdAt:"desc"}})))
+export const POST=admin(async r=>{const p=PS.safeParse(await r.json());if(!p.success)return NextResponse.json({error:p.error.flatten()},{status:400})
+ const {variants,images,details,colours,...d}=p.data;try{return NextResponse.json(await db.product.create({data:{...d,images:JSON.stringify(images),details:JSON.stringify(details),colours:JSON.stringify(colours),variants:{create:variants}},include:{variants:true}}))}catch{return NextResponse.json({error:"Slug or SKU already exists."},{status:409})}})

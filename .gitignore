@@ -1,0 +1,15 @@
+/node_modules/
+/.next/
+/.next-dev/
+/.next-dev*
+/.env
+/.env.*
+!/.env.example
+/uploads/
+/public/uploads/*
+!/public/uploads/.gitkeep
+*.tsbuildinfo
+/coverage/
+/playwright-report/
+/test-results/
+npm-debug.log*

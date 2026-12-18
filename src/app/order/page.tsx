@@ -1,0 +1,3 @@
+"use client";import {Suspense} from "react";import {useSearchParams} from "next/navigation";import Link from "next/link";import Frame from "@/components/Frame"
+function Body(){const n=useSearchParams().get("n");return <div className="px-6 md:px-16 py-28 text-center"><h1 className="font-serif text-6xl font-light">Thank you. <i className="text-orchid">Order confirmed.</i></h1><p className="mt-6">Your order number is <b>{n}</b>. Keep it with the last 4 digits of your phone to track your order.</p><Link href="/track" className="inline-block mt-8 underline underline-offset-8">Track order</Link></div>}
+export default function O(){return <Frame><Suspense><Body/></Suspense></Frame>}

@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {z} from "zod";import {db} from "@/lib/db";import {admin} from "@/lib/auth"
+export const PATCH=admin(async(r,{params})=>{const p=z.object({status:z.enum(["REQUESTED","CONFIRMED","COMPLETED","CANCELLED"])}).safeParse(await r.json());if(!p.success)return NextResponse.json({error:"Invalid"},{status:400});return NextResponse.json(await db.appointment.update({where:{id:params.id},data:p.data}))})

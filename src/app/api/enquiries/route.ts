@@ -1,0 +1,4 @@
+import {NextResponse} from "next/server";import {z} from "zod";import {db} from "@/lib/db";import {limited} from "@/lib/rate";import {userId} from "@/lib/auth";import {newEnquiry} from "@/lib/notify"
+const S=z.object({name:z.string().min(2).max(80),phone:z.string().min(8).max(20),occasion:z.string().max(40),message:z.string().max(1000).default(""),referenceUrl:z.string().max(300).default("")})
+export async function POST(r:Request){if(await limited(r,"enq",5,6e5))return NextResponse.json({error:"Too many messages. Please try again shortly."},{status:429});const p=S.safeParse(await r.json().catch(()=>null));if(!p.success)return NextResponse.json({error:"Please check your name and phone number."},{status:400})
+ const e=await db.enquiry.create({data:{...p.data,userId:userId()}});await newEnquiry(e);return NextResponse.json({ok:true})}

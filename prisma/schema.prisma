@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StaffRole {
+  OWNER
+  MANAGER
+  CASHIER
+  CONTENT
+  SUPPORT
+}
+
+model Admin {
+  id       String @id @default(cuid())
+  email    String @unique
+  passHash String
+  staff    Staff?
+}
+
+model Staff {
+  id              String     @id @default(cuid())
+  name            String
+  email           String     @unique
+  passwordHash    String
+  role            StaffRole  @default(SUPPORT)
+  active          Boolean    @default(true)
+  lastLoginAt     DateTime?
+  tokenVersion    Int        @default(0)
+  twoFactorSecret String?
+  legacyAdminId   String?    @unique
+  legacyAdmin     Admin?     @relation(fields: [legacyAdminId], references: [id], onDelete: SetNull)
+  auditLogs       AuditLog[]
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([role, active])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  staffId   String?
+  staff     Staff?   @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([staffId, createdAt])
+  @@index([entity, entityId])
+}
+
+model Product {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  title        String
+  description  String
+  category     String
+  bestSeller   Boolean   @default(false)
+  newArrival   Boolean   @default(false)
+  fabric       String?
+  work         String?
+  occasion     String?
+  colours      String    @default("[]")
+  price        Int
+  video        String?
+  comparePrice Int?
+  madeToOrder  Boolean   @default(false)
+  leadDays     Int       @default(0)
+  active       Boolean   @default(true)
+  images       String    @default("[]")
+  details      String    @default("{}")
+  createdAt    DateTime  @default(now())
+  variants     Variant[]
+
+  @@index([active, createdAt])
+  @@index([category])
+}
+
+model Variant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size      String
+  sku       String  @unique
+  stock     Int     @default(0)
+
+  @@index([productId])
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  number            String      @unique
+  customer          String
+  phone             String
+  email             String?
+  address           String
+  subtotal          Int
+  shipping          Int         @default(0)
+  total             Int
+  status            String      @default("PENDING")
+  rzpOrderId        String?     @unique
+  rzpPaymentId      String?
+  userId            String?
+  reminded          Boolean     @default(false)
+  shiprocketOrderId String?
+  paymentMethod     String?
+  refundedAmount    Int         @default(0)
+  trackingId        String?
+  courier           String?
+  createdAt         DateTime    @default(now())
+  items             OrderItem[]
+
+  @@index([userId, status])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId String
+  title     String
+  size      String
+  price     Int
+  qty       Int
+
+  @@index([variantId])
+}
+
+model Enquiry {
+  id           String   @id @default(cuid())
+  name         String
+  phone        String
+  occasion     String
+  message      String
+  status       String   @default("NEW")
+  userId       String?
+  referenceUrl String   @default("")
+  teamNote     String   @default("")
+  notes        String   @default("")
+  createdAt    DateTime @default(now())
+}
+
+model Wishlist {
+  id        String @id @default(cuid())
+  sessionId String
+  productId String
+
+  @@unique([sessionId, productId])
+}
+
+model Testimonial {
+  id     String  @id @default(cuid())
+  quote  String
+  author String
+  active Boolean @default(true)
+  sort   Int     @default(0)
+}
+
+model Appointment {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  date      String
+  slot      String
+  note      String   @default("")
+  status    String   @default("REQUESTED")
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  phone     String   @default("")
+  address   String   @default("")
+  passHash  String
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Address {
+  id        String  @id @default(cuid())
+  userId    String
+  label     String  @default("Home")
+  name      String
+  phone     String
+  line      String
+  city      String
+  pincode   String
+  isDefault Boolean @default(false)
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  userId    String
+  userName  String
+  rating    Int
+  body      String
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([productId, userId])
+}
