@@ -8,6 +8,8 @@
 
 **Status:** Complete.
 
+- Initialized this project as its own local Git repository and created the requested `feature/admin-pos` branch. Baseline commit: `e0bc69f chore: baseline Niaa Boutique project`.
+
 - Added local ignore rules for `.env*` (retaining `.env.example`), `node_modules`, `.next`, `.next-dev`, and upload/build artifacts.
 - Configured the project Postgres container for `127.0.0.1:5433`, leaving port 5432 free, with a health check.
 - Updated `.env.example` and the local ignored `.env` to use the project development database on port 5433.
@@ -23,6 +25,8 @@ docker compose up -d db           -> failed: could not connect to Docker API; en
 port 5432 reachable               -> false
 port 5433 reachable               -> false
 ```
+
+The required database is not available yet. Docker Desktop must be running with its Linux engine before database migrations, seeding, or any further database-backed implementation can safely continue.
 
 ## Phase 2 — Inventory/catalog
 
