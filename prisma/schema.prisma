@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
@@ -224,6 +224,7 @@ model InvoiceSequence {
   lastNumber Int
   @@id([series, year])
 }
+
 
 model Payment {
   id          String @id @default(cuid())
