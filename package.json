@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "node scripts/start.mjs",
     "db:push": "prisma db push",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx --env-file=.env prisma/seed.ts",
     "test": "tsx --env-file=.env --test tests/core.test.ts tests/inventory.test.ts tests/money.test.ts tests/payment.test.ts tests/pos.test.ts tests/upi.test.ts",
     "smoke": "node tests/smoke.mjs",
     "e2e": "playwright test",
