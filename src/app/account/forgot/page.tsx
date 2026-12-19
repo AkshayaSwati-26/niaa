@@ -1,0 +1,4 @@
+"use client";import {useState} from "react";import Frame from "@/components/Frame";import {Head} from "@/components/UI"
+export default function F(){const [d,setD]=useState(false),[e,setE]=useState("")
+ return <Frame><main><Head eyebrow="Account" title="Forgot your" em="password?"/><form className="px-6 md:px-16 pb-24 max-w-md grid gap-6" onSubmit={async x=>{x.preventDefault();const r=await fetch("/api/account/forgot",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(x.currentTarget)))});r.ok?setD(true):setE((await r.json()).error)}}>
+ <input name="email" type="email" required placeholder="Your email" className="bg-transparent border-b border-plum/30 py-3"/><button className="bg-orchid text-pearl py-4 rounded-full text-xs tracking-[.22em] uppercase">Send reset link</button><p role="alert" className="text-orchid">{e}</p>{d&&<p className="font-serif text-2xl">If that email has an account, a reset link is on its way.</p>}</form></main></Frame>}

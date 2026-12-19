@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";import {z} from "zod";import {db} from "@/lib/db";import {admin} from "@/lib/auth"
+export const PATCH=admin(async(r,{params})=>{const p=z.object({quote:z.string().max(400).optional(),author:z.string().max(80).optional(),active:z.boolean().optional(),sort:z.number().int().optional()}).safeParse(await r.json());if(!p.success)return NextResponse.json({error:"Invalid"},{status:400});return NextResponse.json(await db.testimonial.update({where:{id:params.id},data:p.data}))})
+export const DELETE=admin(async(_,{params})=>{await db.testimonial.delete({where:{id:params.id}});return NextResponse.json({ok:true})})

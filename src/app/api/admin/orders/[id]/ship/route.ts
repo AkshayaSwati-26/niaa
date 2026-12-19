@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";import {db} from "@/lib/db";import {admin} from "@/lib/auth";import {bookShipment} from "@/lib/ship"
+export const POST=admin(async(_,{params})=>{const o=await db.order.findUnique({where:{id:params.id},include:{items:true}});if(!o||o.status==="PENDING"||o.status==="CANCELLED")return NextResponse.json({error:"Only paid orders can be shipped."},{status:400});if(o.shiprocketOrderId)return NextResponse.json({error:"A shipment already exists for this order."},{status:409})
+ try{const s=await bookShipment(o);const u=await db.order.update({where:{id:o.id},data:{...s,status:"PROCESSING"}});return NextResponse.json({ok:true,trackingId:u.trackingId,courier:u.courier})}catch(e:any){return NextResponse.json({error:e.message},{status:502})}})
