@@ -28,6 +28,7 @@ export async function closeShift(shiftId: string, countedCash: number) {
 
 export async function createPosSale(input: {
   shiftId: string; saleKey: string; customer?: string; phone?: string; billDiscount?: number;
+  buyerGstin?: string; supplyCode?: string; supplyName?: string;
   lines: { variantId: string; qty: number; discount?: number }[]; tenders: Tender[];
 }) {
   if (!input.saleKey || !input.lines.length) throw new Error("A sale key and at least one item are required.");
@@ -55,8 +56,10 @@ export async function createPosSale(input: {
       const order = await tx.order.create({ data: {
         number: `POS-${randomUUID()}`, saleKey: input.saleKey, shiftId: input.shiftId, channel: "POS",
         customer: input.customer || "Walk-in", phone: input.phone || "", address: "In store",
-        subtotal, discount, total: subtotal - discount, balanceDue: subtotal - discount, status: "PENDING_PAYMENT", items: { create: lines },
+        subtotal, discount, total: subtotal - discount, balanceDue: subtotal - discount, status: "PENDING_PAYMENT",
+        placeOfSupply: input.supplyCode && input.supplyName ? `${input.supplyCode}|${input.supplyName}` : undefined, items: { create: lines },
       } });
+      if (input.buyerGstin) await tx.setting.create({ data: { key: `invoice.details.${order.id}`, value: JSON.stringify({ buyerGstin: input.buyerGstin }) } });
       await reserveStock(tx, order.id, lines, new Date());
       return completePaymentInTransaction(tx, order.id, input.tenders);
     }, { maxWait: 15000, timeout: 15000 });

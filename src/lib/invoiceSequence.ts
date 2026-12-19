@@ -8,5 +8,5 @@ export async function nextInvoiceNumber(tx: Prisma.TransactionClient, series: "I
     INSERT INTO "InvoiceSequence" ("series", "year", "lastNumber") VALUES (${series}, ${year}, 1)
     ON CONFLICT ("series", "year") DO UPDATE SET "lastNumber" = "InvoiceSequence"."lastNumber" + 1
     RETURNING "lastNumber"`;
-  return `${series}/${year}/${String(rows[0].lastNumber).padStart(6, "0")}`;
+  return `${series === "INV" ? "I" : "C"}${year.slice(2, 4)}${year.slice(-2)}/${String(rows[0].lastNumber).padStart(6, "0")}`;
 }

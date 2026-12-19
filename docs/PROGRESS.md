@@ -8,7 +8,7 @@ This continuation adds the register at `/pos`, homepage editing at `/admin/conte
 
 The register supports held bills, split tenders, printable receipts and shift reconciliation. It requires a live connection. CMS scheduling takes effect when the homepage settings are next read. Customer measurements currently cover registered customers. Custom-order advances are notes.
 
-Coupon management and checkout discounts are now available. Full POS returns and credit notes can be recorded after a manual refund. Partial returns, UPI checkout, customer payment submission, complete GST invoicing, live integrations and independent backup/restore automation remain outstanding. Payment preferences are saved but are not yet consumed by checkout. No new Supabase migration was applied during this continuation.
+Coupon management and checkout discounts are available. Full and partial POS returns can be recorded after a manual refund. Signed-in customers can use UPI QR checkout and submit references for staff review. COD and pay-at-store orders can be placed and manually collected or cancelled. New paid orders capture tax snapshots using configured product rates, HSN codes and place of supply. Incomplete tax details produce draft invoices. Guest UPI checkout, live integrations and independent backup/restore automation remain outstanding. No new Supabase migration was applied during this continuation.
 
 See `docs/ADMIN.md`, `docs/POS.md` and `docs/RUNBOOK.md` for usage and limitations.
 

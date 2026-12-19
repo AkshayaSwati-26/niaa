@@ -3,6 +3,7 @@ import { db } from "../db";
 import { moveStock } from "../inventory";
 import { nextInvoiceNumber } from "../invoiceSequence";
 import { deliverOutbox } from "../outbox";
+import { saveTaxInvoice } from "../tax-invoice";
 
 export type Tender = { provider: string; method: string; reference?: string; amount: number; verifiedBy?: string };
 
@@ -10,7 +11,7 @@ export type Tender = { provider: string; method: string; reference?: string; amo
 export async function completePaymentInTransaction(tx: Prisma.TransactionClient, orderId: string, tenders: Tender[]) {
   const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
   if (!tenders.length || tenders.some(t => !Number.isSafeInteger(t.amount) || t.amount <= 0) || tenders.reduce((sum, t) => sum + t.amount, 0) !== order.total) throw new Error("Payment amounts must match the order total.");
-  const claimed = await tx.order.updateMany({ where: { id: order.id, status: { in: ["PENDING", "PENDING_PAYMENT", "PAYMENT_SUBMITTED", "EXPIRED"] } }, data: { status: "PAID", balanceDue: 0, paymentMethod: tenders.length > 1 ? "split" : tenders[0].method } });
+  const claimed = await tx.order.updateMany({ where: { id: order.id, status: { in: ["PENDING", "PENDING_PAYMENT", "PAYMENT_SUBMITTED", "EXPIRED", "AWAITING_COLLECTION"] } }, data: { status: "PAID", balanceDue: 0, paymentMethod: tenders.length > 1 ? "split" : tenders[0].method } });
   if (!claimed.count) return { order, fresh: false, messages: [] as string[] };
   const holds = await tx.stockReservation.findMany({ where: { orderId: order.id } });
   if (holds.length) {
@@ -33,6 +34,7 @@ export async function completePaymentInTransaction(tx: Prisma.TransactionClient,
     }
   }
   const invoiceNumber = order.invoiceNumber || await nextInvoiceNumber(tx, "INV");
+  await saveTaxInvoice(tx, order);
   const saved = await tx.order.update({ where: { id: order.id }, data: { invoiceNumber }, include: { items: true } });
   const messages: string[] = [];
   if (order.email) {

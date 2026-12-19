@@ -22,6 +22,9 @@ export default function Register({ staffName }: { staffName: string }) {
   const [counted, setCounted] = useState(0);
   const [customer, setCustomer] = useState("");
   const [phone, setPhone] = useState("");
+  const [buyerGstin, setBuyerGstin] = useState("");
+  const [supplyCode, setSupplyCode] = useState("");
+  const [supplyName, setSupplyName] = useState("");
   const [method, setMethod] = useState<Tender["method"]>("cash");
   const [reference, setReference] = useState("");
   const [upiReference, setUpiReference] = useState("");
@@ -68,8 +71,9 @@ export default function Register({ staffName }: { staffName: string }) {
     if (method !== "cash" && !reference.trim()) { setMessage("Enter the payment reference."); return; }
     if (split && !upiReference.trim()) { setMessage("Enter the UPI reference for the split payment."); return; }
     const tenders = [methodTender(method, first), ...(split ? [{ ...methodTender("upi", secondAmount), reference: upiReference.trim() }] : [])];
-    const order = await submitRegisterSale({ shiftId: shift.id, saleKey, customer, phone, lines: lines.map(l => ({ variantId: l.variant.id, qty: l.qty })), tenders });
-    setReceipt({ ...order, lines }); setLines([]); setCash(""); setReference(""); setUpiReference(""); setSplit(false); setSaleKey(crypto.randomUUID());
+    if ((supplyCode && !supplyName.trim()) || (supplyName && !supplyCode)) { setMessage("Enter both the place of supply name and code."); return; }
+    const order = await submitRegisterSale({ shiftId: shift.id, saleKey, customer, phone, buyerGstin: buyerGstin.trim() || undefined, supplyCode: supplyCode || undefined, supplyName: supplyName.trim() || undefined, lines: lines.map(l => ({ variantId: l.variant.id, qty: l.qty })), tenders });
+    setReceipt({ ...order, lines }); setLines([]); setCash(""); setReference(""); setUpiReference(""); setSplit(false); setCustomer(""); setPhone(""); setBuyerGstin(""); setSupplyCode(""); setSupplyName(""); setSaleKey(crypto.randomUUID());
     setVariants(await searchRegister(query)); setMessage("Sale completed.");
   }
   return <main className="min-h-screen bg-[#FBF6EE] p-4 text-[#4A1230] md:p-8">
@@ -96,6 +100,11 @@ export default function Register({ staffName }: { staffName: string }) {
         </section>
         <section className="rounded-2xl bg-white p-5 shadow-sm"><h2 className="font-serif text-2xl">Current bill</h2>
           <div className="my-4 grid gap-2 sm:grid-cols-2"><input placeholder="Customer name (optional)" value={customer} onChange={e => setCustomer(e.target.value)} className={input} /><input placeholder="Phone (optional)" value={phone} onChange={e => setPhone(e.target.value)} className={input} /></div>
+          <details className="mb-4"><summary>GST invoice details</summary><div className="mt-2 grid gap-2">
+            <input aria-label="Recipient GSTIN" placeholder="Recipient GSTIN (optional)" maxLength={15} value={buyerGstin} onChange={e => setBuyerGstin(e.target.value.toUpperCase())} className={input} />
+            <input aria-label="Place of supply state" placeholder="Place of supply state (optional)" value={supplyName} onChange={e => setSupplyName(e.target.value)} className={input} />
+            <input aria-label="Place of supply state code" placeholder="State code (optional)" maxLength={2} value={supplyCode} onChange={e => setSupplyCode(e.target.value)} className={input} />
+          </div></details>
           {lines.length === 0 && <p className="text-sm opacity-70">Add an item from the search results.</p>}
           {lines.map(l => <div key={l.variant.id} className="flex items-center gap-3 border-b border-[#4A1230]/10 py-3"><span className="mr-auto">{l.variant.product.title} · {l.variant.size}</span><button aria-label="Remove one" className={secondary} onClick={() => setLines(lines.flatMap(x => x !== l ? [x] : x.qty > 1 ? [{ ...x, qty: x.qty - 1 }] : []))}>−</button>{l.qty}<button aria-label="Add one" className={secondary} onClick={() => add(l.variant)}>+</button></div>)}
           <p className="my-4 text-xl font-semibold">Total {rupees(total)}</p>

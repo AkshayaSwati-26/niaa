@@ -10,7 +10,7 @@ export const paymentSettingsSchema = z.object({
 }).refine(s => !s.upiEnabled || (/^[\w.-]+@[\w.-]+$/.test(s.upiId) && !!s.payeeName.trim()), "Enter a valid UPI ID and payee name.");
 export const defaultPaymentSettings: PaymentSettings = {
   upiEnabled: false, upiId: "", payeeName: "", upiHoldMinutes: 30, upiUseTr: false,
-  codEnabled: false, codFee: 0, codMax: 0, payAtStoreEnabled: false, razorpayEnabled: false,
+  codEnabled: false, codFee: 0, codMax: 0, payAtStoreEnabled: false, razorpayEnabled: true,
 };
 export async function readPaymentSettings(): Promise<PaymentSettings> {
   const row = await db.setting.findUnique({ where: { key: "payments.config" } });

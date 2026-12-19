@@ -47,7 +47,7 @@ export async function expireReservations() {
   let count = 0;
   for (const { orderId } of expired) {
     await db.$transaction(async tx => {
-      const claimed = await tx.order.updateMany({ where: { id: orderId, status: { in: ["PENDING", "PENDING_PAYMENT"] } }, data: { status: "EXPIRED" } });
+      const claimed = await tx.order.updateMany({ where: { id: orderId, status: { in: ["PENDING", "PENDING_PAYMENT", "AWAITING_COLLECTION"] } }, data: { status: "EXPIRED" } });
       if (!claimed.count) return;
       const holds = await tx.stockReservation.findMany({ where: { orderId, status: "HELD" } });
       for (const hold of holds) {

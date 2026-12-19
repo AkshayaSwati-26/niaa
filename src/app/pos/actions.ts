@@ -44,6 +44,8 @@ export async function finishRegister(id: string, counted: number) {
 }
 
 const saleSchema = z.object({ shiftId: z.string(), saleKey: z.string().min(1), customer: z.string().max(100).optional(), phone: z.string().max(20).optional(),
+  buyerGstin: z.string().trim().toUpperCase().regex(/^\d{2}[A-Z0-9]{13}$/).optional(),
+  supplyCode: z.string().regex(/^\d{2}$/).optional(), supplyName: z.string().trim().min(2).max(60).optional(),
   billDiscount: z.number().int().min(0).optional(), lines: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(100), discount: z.number().int().min(0).optional() })).min(1).max(100),
   tenders: z.array(z.object({ provider: z.enum(["cash", "upi_qr", "card", "store_credit"]), method: z.enum(["cash", "upi", "card", "store_credit"]), reference: z.string().max(100).optional(), amount: z.number().int().positive() })).min(1).max(10),
 });
