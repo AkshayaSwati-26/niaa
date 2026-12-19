@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { admin } from "@/lib/auth";
 import { moveStock } from "@/lib/inventory";
-import { PS } from "../route";
+import { PS } from "@/lib/product-schema";
 
 export const PATCH = admin(async (request, { params }) => {
   const parsed = PS.partial().extend({ variants: PS.shape.variants.element.extend({ stock: PS.shape.variants.element.shape.stock.optional() }).array().min(1).optional() }).safeParse(await request.json().catch(() => null));

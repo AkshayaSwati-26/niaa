@@ -1,4 +1,4 @@
-import {NextResponse} from "next/server";import {db} from "@/lib/db";import {userId} from "@/lib/auth";import {AS} from "../route"
+import {NextResponse} from "next/server";import {db} from "@/lib/db";import {userId} from "@/lib/auth";import {AS} from "@/lib/address-schema"
 export async function PATCH(r:Request,{params}:{params:{id:string}}){const u=userId();if(!u)return NextResponse.json({error:"Not signed in"},{status:401})
  const p=AS.partial().safeParse(await r.json().catch(()=>null));if(!p.success)return NextResponse.json({error:"Invalid address"},{status:400})
  if(!(await db.address.findFirst({where:{id:params.id,userId:u}})))return NextResponse.json({error:"Not found"},{status:404})

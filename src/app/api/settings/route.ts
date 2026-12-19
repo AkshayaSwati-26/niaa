@@ -1,4 +1,4 @@
-import {NextResponse} from "next/server";import {db} from "@/lib/db"
+import {NextResponse} from "next/server";import {db} from "@/lib/db";import {publishedContent} from "@/lib/cms"
 export const dynamic = "force-dynamic";
 const PUBLIC_KEYS=["whatsapp","address","hours","instagram","mapsUrl","heroSub","heroImage","heroVideo","heroVideoMobile","heroTone","storyImage","aariImage","scrubVideo","reelVideo1","reelVideo2","reelVideo3","reelVideo4","reelVideo5","reelVideo6","reelVideo7","reelVideo8"]
-export async function GET(){const s=await db.setting.findMany({where:{key:{in:PUBLIC_KEYS}}});return NextResponse.json(Object.fromEntries(s.map(x=>[x.key,x.value])))}
+export async function GET(){const s=await db.setting.findMany({where:{key:{in:[...PUBLIC_KEYS,"cms.home"]}}});const settings=Object.fromEntries(s.filter(x=>PUBLIC_KEYS.includes(x.key)).map(x=>[x.key,x.value]));if(s.some(x=>x.key==="cms.home")){const content=await publishedContent();settings.heroSub=content.heroSub;settings.cmsHome=JSON.stringify(content)}return NextResponse.json(settings)}

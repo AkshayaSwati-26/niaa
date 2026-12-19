@@ -53,9 +53,17 @@ function Aari({image}:{image?:string}){
  <div className="relative overflow-hidden bg-emerald py-5 text-pearl"><KolamStrip thin className="absolute inset-0 opacity-50"/><motion.div style={{skewX:skx}} className="marquee relative z-[1] font-serif text-3xl italic">{Array(2).fill(["Handcrafted Aari","No machines, no shortcuts","Made for you","Chennai"]).flat().concat(Array(2).fill(["Handcrafted Aari","No machines, no shortcuts","Made for you","Chennai"]).flat()).map((t,i)=><span key={i}>{t} <span className="text-lightGold">&#10048;</span></span>)}</motion.div></div>
  <section id="collections" data-bg-scene="#F4D3D6" className="relative isolate overflow-hidden bg-[linear-gradient(150deg,#fffaf5_0%,#f8e9e6_56%,#f4e8ec_100%)] px-6 py-24 md:px-12 md:py-28 xl:px-20"><CornerOrnaments/><LotusLine watermark animateDraw={false} className="absolute -right-32 top-5 w-[470px]"/><div className="relative z-[1] mb-12 flex flex-col items-center"><p className="mb-2 text-[10px] uppercase tracking-[.25em] text-deepGold">A Niaa signature</p><h2 className="lux-heading font-serif text-5xl font-light md:text-7xl">Find your <i>occasion</i></h2><GoldRule className="mt-5"/></div>
   <div className="relative z-[1] mx-auto grid max-w-7xl grid-cols-2 items-start gap-x-5 gap-y-8 sm:gap-x-8 lg:grid-cols-4 lg:gap-x-7 xl:gap-x-10">{cols.map(([title,gradient,description,category,shape],i)=><Rise key={title} d={i*.08} className={i%2===1?"lg:pt-10":""}><CollectionTile title={title} gradient={gradient} description={description} category={category} shape={shape} motionOK={motionOK}/></Rise>)}</div><KolamStrip thin className="relative z-[1] mt-14 opacity-70"/></section>
- <NewArrivals/><BestSellers/>
- <Featured/>
- <Aari image={s.aariImage}/>{s.scrubVideo&&<ScrubVideo src={s.scrubVideo} poster={s.aariImage||s.heroImage}/>}
+ {(() => {
+   const sections: { id: string; enabled: boolean }[] = (() => {
+     try { const configured = JSON.parse(s.cmsHome || "null")?.sections; if (Array.isArray(configured)) return configured; } catch {}
+     return ["newArrivals", "bestSellers", "featured", "aari"].map(id => ({ id, enabled: true }));
+   })();
+   const content: Record<string, React.ReactNode> = {
+     newArrivals: <NewArrivals/>, bestSellers: <BestSellers/>, featured: <Featured/>,
+     aari: <><Aari image={s.aariImage}/>{s.scrubVideo&&<ScrubVideo src={s.scrubVideo} poster={s.aariImage||s.heroImage}/>}</>,
+   };
+   return sections.filter(section => section.enabled && content[section.id]).map(section => <div key={section.id} className="contents">{content[section.id]}</div>);
+ })()}
  <section data-bg-scene="#F1E4CF" className="relative isolate overflow-hidden bg-[linear-gradient(120deg,#f5e1e1,#f5eadf_54%,#f2e5ea)] px-6 py-32 md:px-20"><LotusLine watermark animateDraw={false} className="absolute -left-36 top-8 w-[420px]"/><div className="relative z-[1] grid gap-16 md:grid-cols-2"><Rise><h2 className="lux-heading font-serif text-5xl md:text-6xl font-light">Your perfect fit begins with <i>a conversation.</i></h2></Rise>
   <Rise d={.15}><p className="max-w-md text-plum/80">Skip the guesswork. Talk directly with a Niaa designer who helps you choose the right size, suggests the best fit for your body type and stays with you until delivery.</p><a href={wa("Hi Niaa, I'd like to design a custom blouse.")} className="gold-glow mt-8 inline-flex rounded-full border border-white/35 bg-gradient-to-r from-[#a83f68] via-[#cb6380] to-[#a85a66] px-10 py-4 text-xs uppercase tracking-[.22em] text-white transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold">Get a personal designer</a></Rise></div></section>
  <Story/><Reels/><Testimonials/>

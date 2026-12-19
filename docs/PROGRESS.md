@@ -1,5 +1,17 @@
 # Admin and POS progress
 
+## Current continuation
+
+The Supabase project was previously migrated and seeded with 60 products and 186 variants. Connection strings remain in the local environment file.
+
+This continuation adds the register at `/pos`, homepage editing at `/admin/content`, reports at `/admin/reports`, tailoring work at `/admin/custom`, registered customer profiles at `/admin/customers`, payment administration at `/admin/payments`, and integration status and outbox tools at `/admin/integrations`.
+
+The register supports held bills, split tenders, printable receipts and shift reconciliation. It requires a live connection. CMS scheduling takes effect when the homepage settings are next read. Customer measurements currently cover registered customers. Custom-order advances are notes.
+
+Coupon management and checkout discounts are now available. Full POS returns and credit notes can be recorded after a manual refund. Partial returns, UPI checkout, customer payment submission, complete GST invoicing, live integrations and independent backup/restore automation remain outstanding. Payment preferences are saved but are not yet consumed by checkout. No new Supabase migration was applied during this continuation.
+
+See `docs/ADMIN.md`, `docs/POS.md` and `docs/RUNBOOK.md` for usage and limitations.
+
 ## Repository and database
 
 The project has a local Git repository on `feature/admin-pos`. The initial baseline was `e0bc69f` and the earlier blocker checkpoint was `b5afc2e`.

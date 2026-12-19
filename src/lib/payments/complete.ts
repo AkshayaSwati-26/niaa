@@ -24,7 +24,14 @@ export async function completePaymentInTransaction(tx: Prisma.TransactionClient,
       if (variant && !variant.product.madeToOrder) await moveStock(tx, { variantId: variant.id, delta: -item.qty, reason: "SALE", reference: order.id });
     }
   }
-  await tx.payment.createMany({ data: tenders.map(t => ({ ...t, orderId: order.id, status: "VERIFIED", verifiedAt: new Date() })) });
+  for (const tender of tenders) {
+    const submitted = tender.reference ? await tx.payment.findUnique({ where: { provider_reference: { provider: tender.provider, reference: tender.reference } } }) : null;
+    if (submitted && submitted.orderId === order.id && submitted.status === "SUBMITTED") {
+      await tx.payment.update({ where: { id: submitted.id }, data: { ...tender, status: "VERIFIED", verifiedAt: new Date() } });
+    } else {
+      await tx.payment.create({ data: { ...tender, orderId: order.id, status: "VERIFIED", verifiedAt: new Date() } });
+    }
+  }
   const invoiceNumber = order.invoiceNumber || await nextInvoiceNumber(tx, "INV");
   const saved = await tx.order.update({ where: { id: order.id }, data: { invoiceNumber }, include: { items: true } });
   const messages: string[] = [];
