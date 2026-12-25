@@ -60,7 +60,7 @@ export default function Story() {
       </div>
     </section>
 
-    <section className="bg-[linear-gradient(135deg,#fbf6ee,#f5e2e3_55%,#eadfea)] px-6 py-20 md:px-16 md:py-24">
+    <section className="atelier-surface bg-[linear-gradient(135deg,#fbf6ee,#f5e2e3_55%,#eadfea)] px-6 py-20 md:px-16 md:py-24">
       <div className="mx-auto max-w-7xl"><h2 className="lux-heading font-serif text-4xl font-light md:text-6xl">How a Niaa outfit <i>is born.</i></h2><div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">{steps.map(([title, text], index) => <article key={title} className="rounded-2xl border border-gold/25 bg-pearl/70 p-6"><p className="font-serif text-4xl text-orchid">0{index + 1}</p><h3 className="mt-3 font-serif text-2xl text-plum">{title}</h3><p className="mt-2 text-sm leading-relaxed text-plum/75">{text}</p></article>)}</div></div>
     </section>
 

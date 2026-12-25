@@ -7,11 +7,11 @@ import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { BrandMark } from "./Brand";import {REVEAL_EASE} from "@/lib/motion";
 
-type NavProps = { visible: boolean; tone: "light" | "dark"; whatsapp?: string; shippingThreshold?: string };
+type NavProps = { visible: boolean; tone: "light" | "dark"; whatsapp?: string; shippingThreshold?: string; heroGlass?: boolean };
 
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold";
 
-export default function Nav({ visible, tone, whatsapp, shippingThreshold }: NavProps) {
+export default function Nav({ visible, tone, whatsapp, shippingThreshold, heroGlass = false }: NavProps) {
   const cart = useCart();
   const { t, lang, toggle } = useLang();
   const { scrollY } = useScroll();
@@ -51,26 +51,26 @@ export default function Nav({ visible, tone, whatsapp, shippingThreshold }: NavP
       animate={{ opacity: visible ? 1 : 0, y: visible && !hidden ? 0 : -24 }}
       transition={{ duration: visible ? .55 : .28, ease: REVEAL_EASE }}
       aria-hidden={!visible}
-      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-500 ${solid ? "border-b border-gold/40 bg-pearl/90 text-plum shadow-sm backdrop-blur-xl" : `border-b border-transparent bg-transparent ${textTone}`}`}
+      className={`fixed z-40 transition-[background-color,border-color,backdrop-filter] duration-500 ${heroGlass && !solid ? "inset-x-4 top-4 rounded-full border border-white/60 bg-[#ffe9d2]/50 text-plum shadow-[0_8px_32px_#885b3826] backdrop-blur-xl sm:inset-x-8 sm:top-6" : `inset-x-0 top-0 ${solid ? "border-b border-gold/40 bg-pearl/90 text-plum shadow-sm backdrop-blur-xl" : `border-b border-transparent bg-transparent ${textTone}`}`}`}
       style={{ visibility: visible && !hidden ? "visible" : "hidden", pointerEvents: visible && !hidden ? "auto" : "none" }}
     >
-      <div className="flex h-7 items-center justify-center gap-2 bg-wine px-3 text-[9px] font-medium uppercase tracking-[.14em] text-pearl sm:h-8 sm:text-[10px] sm:tracking-[.2em]">
+      {(!heroGlass || solid) && <div className="flex h-7 items-center justify-center gap-2 bg-wine px-3 text-[9px] font-medium uppercase tracking-[.14em] text-pearl sm:h-8 sm:text-[10px] sm:tracking-[.2em]">
         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 text-lightGold" fill="none" stroke="currentColor" strokeWidth="1"><path d="M12 20C8 16 5 13 5 9a3 3 0 0 1 5-2 3 3 0 0 1 5 0 3 3 0 0 1 5 2c0 4-4 8-8 11Z"/><path d="M12 7v13M8 11c2 0 3 1 4 3m4-3c-2 0-3 1-4 3"/></svg>
         <span>Complimentary shipping on orders above {freeShipping}</span>
-      </div>
+      </div>}
       <div className="mx-auto flex h-[4.75rem] max-w-[1920px] items-center justify-between px-5 sm:px-8 lg:px-14">
-        <BrandMark priority className="h-11 w-[6.25rem] rounded-xl bg-pearl/25 px-1.5 backdrop-blur-sm" />
-        <nav aria-label="Main navigation" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 xl:flex">
-          {links.map(([label, href]) => <Link key={href} href={href} className={`text-[11px] uppercase tracking-[.18em] transition-opacity hover:opacity-60 ${focus}`}>{t(label)}</Link>)}
+        <BrandMark priority className={heroGlass ? "h-14 w-[6.8rem] sm:w-[7.5rem]" : "h-11 w-[6.25rem] rounded-xl bg-pearl/25 px-1.5 backdrop-blur-sm"} />
+        <nav aria-label="Main navigation" className={`absolute hidden items-center xl:flex ${heroGlass && !solid ? "left-[29%] gap-10" : "left-1/2 -translate-x-1/2 gap-9"}`}>
+          {links.map(([label, href]) => <Link key={href} href={href} className={`uppercase transition-opacity hover:opacity-60 ${heroGlass && !solid ? "text-[13px] tracking-[.09em]" : "text-[11px] tracking-[.18em]"} ${focus}`}>{t(label)}</Link>)}
         </nav>
-        <div className="hidden items-center gap-4 xl:flex">
+        <div className={`hidden items-center xl:flex ${heroGlass && !solid ? "gap-5" : "gap-4"}`}>
           <button onClick={toggle} className={`whitespace-nowrap text-xs tracking-normal ${focus}`} aria-label="Switch language">
             {lang === "en" ? <>EN <span aria-hidden="true">|</span> <span className="font-[var(--tamil)] tracking-normal">தமிழ்</span></> : <><span className="font-[var(--tamil)] tracking-normal">தமிழ்</span> <span aria-hidden="true">|</span> EN</>}
           </button>
-          <Link href="/wishlist" className={`text-[10px] uppercase tracking-[.16em] ${focus}`}>{t("Wishlist")}</Link>
-          <Link href="/account" className={`text-[10px] uppercase tracking-[.16em] ${focus}`}>{t("Account")}</Link>
-          <Link href="/cart" className={`text-[10px] uppercase tracking-[.16em] ${focus}`} aria-label={`${t("Bag")}, ${cart.count} items`}>{t("Bag")} <span aria-live="polite">({cart.count})</span></Link>
-          {bookingUrl ? <a href={bookingUrl} className={`rounded-full border border-current/40 px-4 py-2.5 text-[10px] font-medium uppercase tracking-[.14em] transition hover:bg-plum hover:text-pearl ${focus} ${solid ? "hover:bg-plum" : ""}`}>Book a designer</a> : <Link href="/book" className={`rounded-full border border-current/40 px-4 py-2.5 text-[10px] font-medium uppercase tracking-[.14em] transition hover:bg-plum hover:text-pearl ${focus}`}>Book a designer</Link>}
+          <Link href="/wishlist" className={`uppercase ${heroGlass && !solid ? "text-xs tracking-[.08em]" : "text-[10px] tracking-[.16em]"} ${focus}`}>{t("Wishlist")}</Link>
+          <Link href="/account" className={`uppercase ${heroGlass && !solid ? "text-xs tracking-[.08em]" : "text-[10px] tracking-[.16em]"} ${focus}`}>{t("Account")}</Link>
+          <Link href="/cart" className={`uppercase ${heroGlass && !solid ? "text-xs tracking-[.08em]" : "text-[10px] tracking-[.16em]"} ${focus}`} aria-label={`${t("Bag")}, ${cart.count} items`}>{t("Bag")} <span aria-live="polite">({cart.count})</span></Link>
+          {bookingUrl ? <a href={bookingUrl} className={`rounded-full border px-4 py-2.5 text-[10px] font-medium uppercase tracking-[.14em] transition hover:bg-plum hover:text-pearl ${heroGlass && !solid ? "border-wine bg-wine text-pearl" : "border-current/40"} ${focus}`}>Book a designer</a> : <Link href="/book" className={`rounded-full border px-4 py-2.5 text-[10px] font-medium uppercase tracking-[.14em] transition hover:bg-plum hover:text-pearl ${heroGlass && !solid ? "border-wine bg-wine text-pearl" : "border-current/40"} ${focus}`}>Book a designer</Link>}
         </div>
         <div className="flex items-center gap-3 xl:hidden">
           <Link href="/cart" className={`text-[10px] uppercase tracking-[.1em] ${focus}`} aria-label={`${t("Bag")}, ${cart.count} items`}>{t("Bag")} ({cart.count})</Link>

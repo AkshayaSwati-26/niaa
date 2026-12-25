@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
+import HomeReloadPreloader from "./HomeReloadPreloader";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +11,7 @@ import LotusLine from "./LotusLine";
 import { CornerOrnaments, KolamStrip, PetalRain } from "./Ornaments";
 
 type Settings = Record<string, string | undefined>;
-type Phase = "intro" | "focus" | "content" | "nav" | "soft" | "ready";
+
 const ease = REVEAL_EASE;
 
 function DecorativeCorners() {
@@ -31,86 +32,26 @@ export default function Hero({ settings }: { settings: Settings }) {
   const motionOK=useMotionOK();
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const timers = useRef<number[]>([]);
-  const previousOverflow = useRef("");
-  const [phase, setPhase] = useState<Phase>("ready");
-  const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [saveData, setSaveData] = useState(false);
   const [tabVisible, setTabVisible] = useState(true);
-  const [videoReady, setVideoReady] = useState(false);
   const [inView, setInView] = useState(true);
   const tone: "light" | "dark" = settings.heroTone === "dark" ? "dark" : "light";
   const dark = tone === "dark";
   const videoSource = isMobile ? settings.heroVideoMobile : settings.heroVideo;
-  const canPlayVideo = Boolean(videoSource && (!isMobile || settings.heroVideoMobile));
-  const shouldPlay = videoReady && canPlayVideo && !reducedMotion && !saveData && inView && tabVisible;
-  const phaseReady = phase === "ready";
-  const navVisible = mounted && (phase === "nav" || phaseReady);
-  const introShowing = mounted && ["intro", "focus", "content", "nav"].includes(phase);
-
-  const unlockPage = () => {
-    document.body.style.overflow = previousOverflow.current;
-    window.dispatchEvent(new CustomEvent("niaa:scroll-lock", { detail: false }));
-  };
-
-  const skipIntro = () => {
-    if (!timers.current.length) return;
-    timers.current.forEach(window.clearTimeout);
-    timers.current = [];
-    setPhase("ready");
-    unlockPage();
-  };
+  const shouldPlay = Boolean(videoSource && !reducedMotion && !saveData && inView && tabVisible);
 
   useEffect(() => {
-    setMounted(true);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    const mobile = window.matchMedia("(max-width: 767px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => { setIsMobile(mobile.matches); setReducedMotion(reduced.matches); };
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    setReducedMotion(reduced);
-    setIsMobile(mobile);
     setSaveData(Boolean(connection?.saveData));
-    setVideoReady(true);
-
-    let seen = false;
-    try { seen = sessionStorage.getItem("niaa_intro") === "1"; } catch { seen = true; }
-    const mobileQuery = window.matchMedia("(max-width: 767px)");
-    const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMedia = () => { setIsMobile(mobileQuery.matches); setReducedMotion(reducedQuery.matches); };
-    mobileQuery.addEventListener("change", updateMedia);
-    reducedQuery.addEventListener("change", updateMedia);
-    if (reduced || seen) {
-      setPhase("soft");
-      const softTimer = window.setTimeout(() => setPhase("ready"), 600);
-      return () => { window.clearTimeout(softTimer); mobileQuery.removeEventListener("change", updateMedia); reducedQuery.removeEventListener("change", updateMedia); };
-    }
-
-    setPhase("intro");
-    const oldOverflow = document.body.style.overflow;
-    previousOverflow.current = oldOverflow;
-    document.body.style.overflow = "hidden";
-    window.dispatchEvent(new CustomEvent("niaa:scroll-lock", { detail: true }));
-    timers.current = [
-      window.setTimeout(() => { try { sessionStorage.setItem("niaa_intro", "1"); } catch {} }, 0),
-      window.setTimeout(() => setPhase("focus"), 1600),
-      window.setTimeout(() => setPhase("content"), 2900),
-      window.setTimeout(() => setPhase("nav"), 3550),
-      window.setTimeout(() => { timers.current = []; setPhase("ready"); document.body.style.overflow = oldOverflow; window.dispatchEvent(new CustomEvent("niaa:scroll-lock", { detail: false })); }, 4000),
-    ];
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && timers.current.length) skipIntro(); };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      timers.current.forEach(window.clearTimeout);
-      timers.current = [];
-      document.body.style.overflow = oldOverflow;
-      window.dispatchEvent(new CustomEvent("niaa:scroll-lock", { detail: false }));
-      window.removeEventListener("keydown", onKey);
-      mobileQuery.removeEventListener("change", updateMedia);
-      reducedQuery.removeEventListener("change", updateMedia);
-    };
-    // Intro is deliberately once-per-mount; timers are cleaned up on navigation.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    update();
+    mobile.addEventListener("change", update);
+    reduced.addEventListener("change", update);
+    return () => { mobile.removeEventListener("change", update); reduced.removeEventListener("change", update); };
   }, []);
 
   useEffect(() => {
@@ -146,13 +87,14 @@ export default function Hero({ settings }: { settings: Settings }) {
   },[motionOK]);
 
   const headlineWords = ["Rooted", "in", "tradition,", "worn", "with", "grace."];
-  const contentReady = phase === "content" || phase === "nav" || phaseReady;
-  const focusPull = phase === "focus" || phase === "content" || phase === "nav" || phaseReady;
+  const contentReady = true;
+  const focusPull = true;
 
   return <>
+    <HomeReloadPreloader />
     <section ref={sectionRef} aria-label="Niaa Boutique" data-bg-scene="#FBF6EE" className={`relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden ${dark ? "text-pearl" : "text-plum"}`}>
       <div aria-hidden="true" data-hero-depth="0.2" data-hero-mouse="0.2" className={`hero-background absolute inset-0 z-0 origin-center ${!reducedMotion ? "animate-hero-kenburns" : ""}`} style={{ animationPlayState: inView && tabVisible ? "running" : "paused", transform: "scale(1)", filter: focusPull ? "blur(0px) brightness(1)" : "blur(24px) brightness(.4)", transition: "filter 2.4s cubic-bezier(.22,1,.36,1), transform 1.4s cubic-bezier(.22,1,.36,1)" }}>
-        {settings.heroImage ? <img src={settings.heroImage} alt="" width="2400" height="1600" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 bg-[linear-gradient(125deg,#FBF4EC_0%,#F7E4E4_48%,#F4D9DC_100%)]" />}
+        {settings.heroImage ? <img src={settings.heroImage} alt="" width="2400" height="1600" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <div className="atelier-surface absolute inset-0" />}
         {shouldPlay && <video ref={videoRef} key={videoSource} aria-hidden="true" tabIndex={-1} className="absolute inset-0 h-full w-full object-cover" src={videoSource} poster={settings.heroImage} muted loop playsInline preload="metadata" />}
         <div aria-hidden="true" className="absolute inset-0 opacity-[.04] mix-blend-multiply" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E\")" }} />
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,rgba(59,19,48,.18)_100%)]" />
@@ -161,11 +103,11 @@ export default function Hero({ settings }: { settings: Settings }) {
       <LotusLine depth="0.35" className="absolute left-1/2 top-1/2 z-[1] w-[min(76vw,900px)] -translate-x-1/2 -translate-y-1/2 mix-blend-multiply" />
       <CornerOrnaments />
       <PetalRain count={10} />
-      <motion.div className="hero-copy relative z-[2] mx-auto flex min-h-[100svh] w-full max-w-[1500px] flex-col items-center justify-center px-5 pb-20 pt-28 text-center sm:px-8 sm:pt-32" animate={contentReady ? { opacity: 1, y: 0 } : phase === "soft" ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }} transition={{ duration: .7, ease }}>
+      <motion.div className="hero-copy relative z-[2] mx-auto flex min-h-[100svh] w-full max-w-[1500px] flex-col items-center justify-center px-5 pb-20 pt-28 text-center sm:px-8 sm:pt-32" animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, ease }}>
         <motion.div animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition={{ duration: .7, delay: .04 }} className="mb-5 flex items-center gap-3 text-[10px] font-medium uppercase sm:mb-7 sm:gap-4 sm:text-xs">
           <span aria-hidden="true" className="h-px w-8 bg-gradient-to-r from-transparent to-gold sm:w-14"/><p className={`${dark ? "text-lightGold" : "text-deepGold"} ${lang === "ta" ? "tracking-normal font-[var(--tamil)]" : "tracking-[.3em]"}`}>{lang === "ta" ? "சென்னையின் கைவினை, உங்களுக்காக" : "Chennai craftsmanship, made personal"}</p><span aria-hidden="true" className="h-px w-8 bg-gradient-to-l from-transparent to-gold sm:w-14"/>
         </motion.div>
-        <h1 className={`${dark ? "lux-heading-on-dark" : "lux-heading"} max-w-[1200px] font-serif text-[clamp(2.75rem,7vw,7.5rem)] font-light leading-[1.02] tracking-[-.035em] [text-wrap:balance]`}>
+        <h1 aria-label="Rooted in tradition, worn with grace." className={`${dark ? "text-pearl" : "text-wine"} max-w-[1200px] font-serif text-[clamp(2.75rem,7vw,7.5rem)] font-light leading-[1.02] tracking-[-.035em] [text-wrap:balance]`}>
           <span className="block">{headlineWords.slice(0, 3).map((word, index) => <motion.span key={word} className="mr-[.22em] inline-block overflow-hidden align-bottom pb-[.04em]" animate={contentReady ? { y: 0, opacity: 1 } : { y: "110%", opacity: 0 }} transition={{ duration: .85, delay: index * .08, ease }}>{word}</motion.span>)}</span>
           <span className="block italic">{headlineWords.slice(3).map((word, index) => <motion.span key={word} className={`mr-[.22em] inline-block overflow-hidden align-bottom pb-[.04em] ${dark ? "shimmer-dark" : "shimmer"}`} animate={contentReady ? { y: 0, opacity: 1 } : { y: "110%", opacity: 0 }} transition={{ duration: .85, delay: .24 + index * .08, ease }}>{word}</motion.span>)}</span>
         </h1>
@@ -183,13 +125,7 @@ export default function Hero({ settings }: { settings: Settings }) {
       </div>
       <KolamStrip className="absolute inset-x-0 bottom-0 z-[10]" />
 
-      <AnimatePresence>
-        {introShowing && <motion.div key="stitch-intro" aria-hidden="true" className="fixed inset-0 z-[100] grid place-items-center bg-plum" initial={{ opacity: 1 }} animate={{ opacity: introShowing ? 1 : 0 }} exit={{ opacity: 0 }} transition={{ duration: .4, ease }}>
-          <div className="flex flex-col items-center"><LotusLine className="w-[min(76vw,420px)]" /><motion.img src="/brand/niaa-logo.png" alt="" initial={{ opacity: 0, y: 12, scale: .94 }} animate={{ opacity: introShowing ? 1 : 0, y: introShowing ? 0 : -8, scale: 1 }} transition={{ duration: .65, delay: .3, ease }} className="-mt-12 w-[min(42vw,210px)] drop-shadow-[0_8px_30px_rgba(241,223,166,.24)]" /><motion.span initial={{ opacity: 0 }} animate={{ opacity: introShowing ? 1 : 0 }} transition={{ duration: .6, delay: .45 }} className="-mt-2 text-[9px] uppercase tracking-[.34em] text-lightGold/90">Handcrafted in Chennai</motion.span></div>
-        </motion.div>}
-      </AnimatePresence>
-      {introShowing && <button type="button" onClick={skipIntro} className="fixed bottom-6 left-1/2 z-[101] -translate-x-1/2 rounded-full px-4 py-2 text-[10px] uppercase tracking-[.22em] text-pearl/80 underline decoration-gold/60 underline-offset-4 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Skip intro</button>}
     </section>
-    <Nav visible={navVisible} tone={tone} whatsapp={settings.whatsapp} shippingThreshold={settings.shippingThreshold} />
+    <Nav visible tone={tone} whatsapp={settings.whatsapp} shippingThreshold={settings.shippingThreshold} />
   </>;
 }

@@ -6,7 +6,7 @@ export type TaxInvoiceSnapshot = {
   issuedAt: string; supplier: { name: string; address: string; gstin: string; stateCode: string; stateName: string };
   supply: { code: string; name: string }; buyerGstin: string; lines: InvoiceLine[]; missing: string[];
 };
-type SourceLine = { id?: string; title: string; size: string; qty: number; price: number; hsn: string | null; rate: number | null };
+type SourceLine = { id?: string; title: string; size: string; qty: number; price: number; hsn: string | null; rate: number | null; discount?: number };
 
 export function makeTaxInvoice(input: { items: SourceLine[]; subtotal: number; discount: number; shipping: number; collectionFee?: number; supply?: { code: string; name: string }; buyerGstin?: string; issuedAt: Date }, env: Record<string, string | undefined> = process.env): TaxInvoiceSnapshot {
   const gstin = (env.GSTIN || "").trim().toUpperCase();
@@ -24,13 +24,17 @@ export function makeTaxInvoice(input: { items: SourceLine[]; subtotal: number; d
     sources.push({ title: "Collection fee", size: "", qty: 1, price: input.collectionFee, hsn: env.GST_COD_HSN || null, rate: rate ? Number(rate) : null });
   }
   const gross = sources.map(i => i.price * i.qty * 100);
-  const discountPaise = input.discount * 100, base = input.subtotal * 100;
-  const allocations = sources.map((_, i) => i < input.items.length && base ? Math.floor(discountPaise * gross[i] / base) : 0);
+  const lineDiscounts = sources.map((item, i) => i < input.items.length ? (item.discount || 0) * 100 : 0);
+  const discountPaise = input.discount * 100 - lineDiscounts.reduce((a, b) => a + b, 0);
+  const net = gross.map((amount, i) => amount - lineDiscounts[i]);
+  const base = net.slice(0, input.items.length).reduce((a, b) => a + b, 0);
+  if (discountPaise < 0 || net.some(n => n < 0) || discountPaise > base) throw new Error("Invalid invoice discount.");
+  const allocations = sources.map((_, i) => i < input.items.length && base ? Math.floor(discountPaise * net[i] / base) : 0);
   let remainder = discountPaise - allocations.reduce((a, b) => a + b, 0);
-  const fractions = input.items.map((_, i) => ({ i, fraction: base ? (discountPaise * gross[i]) % base : 0 })).sort((a, b) => b.fraction - a.fraction);
+  const fractions = input.items.map((_, i) => ({ i, fraction: base ? (discountPaise * net[i]) % base : 0 })).sort((a, b) => b.fraction - a.fraction);
   for (const { i } of fractions) { if (remainder <= 0) break; allocations[i]++; remainder--; }
   const lines = sources.map((item, index): InvoiceLine => {
-    const amount = gross[index] - allocations[index], rate = item.rate === null ? "" : String(item.rate);
+    const amount = net[index] - allocations[index], rate = item.rate === null ? "" : String(item.rate);
     const valid = !!item.hsn && /^\d{4,8}$/.test(item.hsn) && /^\d+(\.\d{1,2})?$/.test(rate) && Number(rate) <= 100;
     if (!valid) missing.push(`HSN and GST rate for ${item.title}`);
     const tax = valid && supply.code && supplier.stateCode ? inclusiveGst(amount, rate, supplier.stateCode, supply.code) : { taxable: 0, cgst: 0, sgst: 0, igst: 0 };
@@ -39,7 +43,7 @@ export function makeTaxInvoice(input: { items: SourceLine[]; subtotal: number; d
   return { issuedAt: input.issuedAt.toISOString(), supplier, supply, buyerGstin: input.buyerGstin || "", lines, missing };
 }
 
-export async function saveTaxInvoice(tx: Prisma.TransactionClient, order: { id: string; channel: string; placeOfSupply: string | null; subtotal: number; discount: number; shipping: number; items: { id: string; variantId: string; title: string; size: string; qty: number; price: number }[] }) {
+export async function saveTaxInvoice(tx: Prisma.TransactionClient, order: { id: string; channel: string; placeOfSupply: string | null; subtotal: number; discount: number; shipping: number; items: { id: string; variantId: string; title: string; size: string; qty: number; price: number; discount?: number }[] }) {
   const variants = await tx.variant.findMany({ where: { id: { in: order.items.map(i => i.variantId) } }, select: { id: true, hsn: true, gstRate: true } });
   const details = await tx.setting.findUnique({ where: { key: `invoice.details.${order.id}` } });
   const meta = details ? JSON.parse(details.value) as { buyerGstin?: string; collectionFee?: number } : {};

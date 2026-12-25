@@ -10,7 +10,7 @@ export default async function ReturnsPage() {
   if (!staff?.active) redirect("/admin/login");
   if (!can(staff, "orders:refund")) redirect("/admin");
   const orders = await db.order.findMany({ where: { channel: "POS", status: "PAID" }, orderBy: { createdAt: "desc" }, take: 100,
-    select: { id: true, number: true, customer: true, subtotal: true, discount: true, total: true, refundedAmount: true, createdAt: true, items: { select: { id: true, title: true, qty: true, price: true } } } });
+    select: { id: true, number: true, customer: true, subtotal: true, discount: true, total: true, refundedAmount: true, createdAt: true, items: { select: { id: true, title: true, qty: true, price: true, discount: true } } } });
   const saved = await db.setting.findMany({ where: { key: { in: orders.map(o => `pos.return.${o.id}`) } } });
   const rows = orders.map(order => {
     const record = saved.find(s => s.key === `pos.return.${order.id}`);

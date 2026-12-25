@@ -1,0 +1,2 @@
+-- Custom orders use the existing Enquiry fields created in the initial migration.
+-- No additional schema changes are required.

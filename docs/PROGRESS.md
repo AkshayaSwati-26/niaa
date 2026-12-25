@@ -71,3 +71,19 @@ The browser suite currently covers the existing storefront. It does not yet cove
 ## Remaining work
 
 The full continuation brief is incomplete. The audit’s remaining items, UPI checkout and verification screens, payment settings, full order and invoice workflows, POS interface, CMS, reporting, integration management and the requested end to end journeys remain outstanding. No live external integrations have been verified.
+
+## POS billing panel checkpoint
+
+- Added catalog search and category selection, customer selection, bill discounts, coupon and GST previews, split payments, held bills, receipt formats and shift reporting in the register UI.
+- Added reference notes in `docs/POS_REFERENCE_NOTES.md` and tax allocation tests in `tests/pos-tax-lines.test.ts`.
+- TypeScript and the production build passed. Thirteen selected calculation tests passed.
+- Full database and browser workflows remain unverified. The configured database is remote and the seed can overwrite stock quantities. No remote seed or migration was run for this checkpoint.
+- Custom-order payments remain separate from the register. Cash refund tender attribution, physical printing and live payments remain unverified or incomplete.
+
+## Register collections checkpoint
+
+- Added tailoring collections, cash in/out entries, cash-refund drawer deductions and held-bill resolution before shift closure.
+- Updated partial-return calculations to account for line discounts.
+- Added the additive `20261219000000_register_collections` migration. It has not been applied to the configured remote database.
+- TypeScript and the production build passed. Seventeen selected calculation tests passed.
+- Database-backed and browser workflows, live payments and physical printing remain unverified. Older or mixed refunds need manual reconciliation.

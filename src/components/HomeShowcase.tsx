@@ -47,7 +47,7 @@ export function NewArrivals() {
   useEffect(() => { const controller = new AbortController(); fetch("/api/products?sort=new&limit=12&offset=0", { signal: controller.signal }).then((r) => r.ok ? r.json() : Promise.reject()).then((data) => setProducts(data.items?.length ? data.items : preview)).catch(() => setProducts(preview)).finally(() => setLoading(false)); return () => controller.abort(); }, []);
   const move = (direction: number) => rail.current?.scrollBy({ left: direction * Math.min(340, rail.current.clientWidth * .75), behavior: reduce ? "auto" : "smooth" });
   const update = () => { const node = rail.current; if (node) setProgress(node.scrollWidth <= node.clientWidth ? 0 : node.scrollLeft / (node.scrollWidth - node.clientWidth)); };
-  return <section id="new-arrivals" data-bg-scene="#F4D3D6" className="relative overflow-hidden bg-[linear-gradient(145deg,#fff9f4_0%,#f8e9e7_52%,#f5ebe9_100%)] py-20 sm:py-28">
+  return <section id="new-arrivals" data-bg-scene="#F4D3D6" className="atelier-surface relative overflow-hidden bg-[linear-gradient(145deg,#fff9f4_0%,#f8e9e7_52%,#f5ebe9_100%)] py-20 sm:py-28">
     <LotusLine watermark animateDraw={false} className="absolute -right-36 top-8 w-[430px]" />
     <div className="relative z-[1] px-5 sm:px-8 lg:px-16">
       <motion.div initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true }} transition={{ duration: 1, ease }} className="mb-8 flex items-end justify-between gap-4 sm:mb-12">
@@ -76,7 +76,7 @@ export function BestSellers() {
   useEffect(() => { const controller = new AbortController(); fetch("/api/products?badge=best&limit=6&offset=0", { signal: controller.signal }).then((r) => r.ok ? r.json() : Promise.reject()).then((data) => setProducts(data.items?.length ? data.items : preview.slice(0, 6))).catch(() => setProducts(preview.slice(0, 6))).finally(() => setLoading(false)); return () => controller.abort(); }, []);
   const items = useMemo(() => products.slice(0, 6), [products]);
   const current = items[Math.min(selected, Math.max(0, items.length - 1))];
-  return <section id="best-sellers" data-bg-scene="#F1E4CF" className="relative overflow-hidden bg-[linear-gradient(130deg,#F4D3D6_0%,#F1E4CF_62%,#FBF6EE_100%)] px-5 py-20 sm:px-8 sm:py-28 lg:px-16">
+  return <section id="best-sellers" data-bg-scene="#F1E4CF" className="atelier-surface relative overflow-hidden bg-[linear-gradient(130deg,#F4D3D6_0%,#F1E4CF_62%,#FBF6EE_100%)] px-5 py-20 sm:px-8 sm:py-28 lg:px-16">
     <LotusLine watermark animateDraw={false} className="absolute -left-44 top-8 w-[530px]" />
     <div className="relative z-[1] mx-auto max-w-[1500px]">
       <motion.div initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(8px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true }} transition={{ duration: 1, ease }} className="mb-8 sm:mb-12"><p className={`text-[10px] uppercase text-[#8F6434] sm:text-xs ${lang === "ta" ? "tracking-normal" : "tracking-[.28em]"}`}>{lang === "ta" ? "அனைவரும் விரும்பியது" : "Most loved"}</p><h2 className="lux-heading mt-2 font-serif text-4xl font-light sm:text-6xl">Best sellers</h2></motion.div>
@@ -91,7 +91,7 @@ export function BestSellers() {
         <div className="order-1 lg:order-2">
           <AnimatePresence mode="wait"><motion.article key={current.id || current.slug} initial={reduce ? false : { opacity: 0, x: 16, clipPath: "inset(4% 4% 4% 4% round 28px)" }} animate={{ opacity: 1, x: 0, clipPath: "inset(0% 0% 0% 0% round 28px)" }} exit={reduce ? undefined : { opacity: 0, x: -12 }} transition={{ duration: .6, ease }} className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-gradient-to-br from-rose via-champagne to-mauve shadow-[0_35px_80px_-35px_rgba(74,18,48,.35)] sm:aspect-[5/3] lg:aspect-[4/3]">
             {current.images?.[0] && <img src={current.images[0]} alt="" loading="lazy" width="1200" height="900" className="absolute inset-0 h-full w-full object-cover" />}
-            {!current.images?.[0] && <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(255,255,255,.56),transparent_44%),linear-gradient(135deg,#F4D3D6,#BF9340_52%,#7A3E65)]"/>}
+            {!current.images?.[0] && <div className="atelier-placeholder absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(255,255,255,.56),transparent_44%),linear-gradient(135deg,#F4D3D6,#BF9340_52%,#7A3E65)]"/>}
             <div className="absolute inset-0 bg-gradient-to-t from-wine/80 via-wine/5 to-transparent"/><div className="absolute bottom-0 left-0 right-0 p-5 text-ivory sm:p-8"><span className="rounded-full border border-lightGold/70 bg-wine/35 px-3 py-1 text-[9px] uppercase tracking-[.15em]">Best seller</span><h3 className="mt-3 font-serif text-3xl sm:text-4xl">{current.title}</h3><Link href={`/product/${current.slug}`} className="mt-3 inline-block border-b border-lightGold pb-1 text-[10px] uppercase tracking-[.16em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-lightGold">Shop this piece</Link></div>
           </motion.article></AnimatePresence>
         </div>

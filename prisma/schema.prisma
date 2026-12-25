@@ -206,6 +206,8 @@ model PosShift {
   closedAt       DateTime?
   orders         Order[]
   drafts         PosDraft[]
+  customPayments CustomPayment[]
+  cashMovements  PosCashMovement[]
   @@index([staffId, closedAt])
 }
 
@@ -282,6 +284,33 @@ model Enquiry {
   teamNote     String   @default("")
   notes        String   @default("")
   createdAt    DateTime @default(now())
+  customPayments CustomPayment[]
+}
+
+model CustomPayment {
+  id        String @id @default(cuid())
+  enquiryId String
+  enquiry   Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Restrict)
+  shiftId   String
+  shift     PosShift @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  key       String @unique
+  amount    Int
+  method    String
+  reference String?
+  createdAt DateTime @default(now())
+  @@index([enquiryId, createdAt])
+  @@index([shiftId, createdAt])
+}
+
+model PosCashMovement {
+  id        String @id @default(cuid())
+  shiftId   String
+  shift     PosShift @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  amount    Int
+  reason    String
+  key       String @unique
+  createdAt DateTime @default(now())
+  @@index([shiftId, createdAt])
 }
 
 model Wishlist {

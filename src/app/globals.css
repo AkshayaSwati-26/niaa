@@ -53,3 +53,38 @@ html{scrollbar-width:thin;scrollbar-color:#B03A6F transparent}
 @keyframes gold-sweep{0%,65%,100%{background-position:100% 0}78%{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){.gold-rule::before,.gold-rule::after,.soft-divider{animation:none!important}.page-curtain{display:none!important}}
 .hero-mouse-layer{translate:var(--hero-mx,0px) var(--hero-my,0px)}
+
+/* Soft silk artwork, tinted to keep the editorial palette and copy legible. */
+.atelier-surface {
+  background-color: #f8ece6;
+  background-image: linear-gradient(125deg, rgba(251,246,238,.94), rgba(248,229,226,.88) 55%, rgba(245,220,219,.87)),
+    var(--atelier-image, url('/atelier/silk-pearl.webp')) !important;
+  background-size: cover;
+  background-position: center, right center;
+  background-repeat: no-repeat;
+}
+#new-arrivals, #visit { --atelier-image: url('/atelier/silk-rose.webp'); }
+#best-sellers, #collections { --atelier-image: url('/atelier/silk-dusk.webp'); }
+.atelier-placeholder {
+  background-color: #75415a;
+  background-image: linear-gradient(155deg, rgba(122,62,101,.65), rgba(74,18,48,.88)),
+    url('/atelier/silk-rose.webp') !important;
+  background-size: cover;
+  background-position: center;
+}
+.lux-heading {
+  background-image: linear-gradient(105deg, #4a1230 4%, #71334f 55%, #805b2c 96%);
+}
+.lux-heading-on-dark {
+  background-image: linear-gradient(105deg, #fbf6ee 5%, #f1dfa6 65%, #f4d3d6 96%);
+}
+.shimmer {
+  background-image: linear-gradient(105deg, #805b2c 8%, #9a6d30 36%, #805132 54%, #91415c 78%, #805b2c 96%);
+}
+section[aria-label="Niaa Boutique"] svg[data-hero-depth] { opacity: .18 !important; }
+@media print {
+  body:has(.pos-printable) * { visibility: hidden !important; }
+  .pos-printable, .pos-printable * { visibility: visible !important; }
+  .pos-printable { position: absolute !important; left: 0; top: 0; width: 100%; max-width: none !important; border: 0 !important; margin: 0 !important; padding: 0 !important; }
+  .pos-no-print { display: none !important; }
+}

@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { listCustomOrders, saveCustomOrder, type CustomInput } from "@/app/admin/custom/actions";
+import Link from "next/link";
 
 const stages = ["ENQUIRY", "QUOTED", "ADVANCE_PAID", "IN_PRODUCTION", "TRIAL", "READY", "DELIVERED"] as const;
 type Row = Awaited<ReturnType<typeof listCustomOrders>>[number];
@@ -16,13 +17,13 @@ export default function CustomOrders({ initial }: { initial: Row[] }) {
     start(async () => { try { await saveCustomOrder(edit); setRows(await listCustomOrders()); setEdit(null); setMessage("Custom order saved."); } catch (e) { setMessage(e instanceof Error ? e.message : "Could not save order."); } });
   }
   return <div className="grid gap-5 text-[#4A1230]">
-    <header className="flex items-center justify-between"><div><p className="text-xs uppercase tracking-widest text-[#865B28]">Atelier</p><h1 className="font-serif text-4xl">Custom orders</h1></div><button className="rounded-lg bg-[#4A1230] px-4 py-2 text-white" onClick={() => setEdit(structuredClone(empty))}>New order</button></header>
+    <header className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-widest text-[#865B28]">Atelier</p><h1 className="font-serif text-4xl">Custom orders</h1></div><div className="flex gap-3"><Link className="rounded-lg border border-[#4A1230]/20 px-4 py-2" href="/pos">Collect at register</Link><button className="rounded-lg bg-[#4A1230] px-4 py-2 text-white" onClick={() => setEdit(structuredClone(empty))}>New order</button></div></header>
     {message && <p role="status">{message}</p>}
     {edit && <form className="grid gap-3 rounded-2xl bg-white p-5" onSubmit={e => { e.preventDefault(); save(); }}>
       <h2 className="font-serif text-2xl">{edit.id ? "Edit order" : "New custom order"}</h2>
       <div className="grid gap-3 sm:grid-cols-2">{([['name','Customer name'],['phone','Phone']] as const).map(([key,label]) => <label key={key} className="grid gap-1">{label}<input required value={edit[key]} onChange={e => setEdit({ ...edit, [key]: e.target.value })} className={field} /></label>)}
       {([['title','Design'],['artisan','Artisan'],['due','Due date'],['reference','Reference photo URL'],['measurements','Measurements'],['customerNote','Customer note']] as const).map(([key,label]) => <label key={key} className="grid gap-1">{label}<input required={key === "title"} type={key === "due" ? "date" : "text"} value={edit.details[key]} onChange={e => setEdit({ ...edit, details: { ...edit.details, [key]: e.target.value } })} className={field} /></label>)}
-      {([['quote','Quote ₹'],['advance','Advance ₹']] as const).map(([key,label]) => <label key={key} className="grid gap-1">{label}<input type="number" min="0" value={edit.details[key]} onChange={e => setEdit({ ...edit, details: { ...edit.details, [key]: Number(e.target.value) } })} className={field} /></label>)}
+      {([['quote','Quote ₹'],['advance','Collected ₹']] as const).map(([key,label]) => <label key={key} className="grid gap-1">{label}<input type="number" min="0" disabled={key === "advance" && !!rows.find(r => r.id === edit.id)?.hasCollections} value={edit.details[key]} onChange={e => setEdit({ ...edit, details: { ...edit.details, [key]: Number(e.target.value) } })} className={field} /></label>)}
       <label className="grid gap-1">Stage<select className={field} value={edit.details.stage} onChange={e => setEdit({ ...edit, details: { ...edit.details, stage: e.target.value as typeof edit.details.stage } })}>{stages.map(s => <option key={s}>{s}</option>)}</select></label></div>
       <div className="flex gap-3"><button disabled={pending} className="rounded-lg bg-[#4A1230] px-4 py-2 text-white">Save</button><button type="button" onClick={() => setEdit(null)}>Cancel</button></div>
     </form>}
