@@ -13,7 +13,6 @@ import { CornerOrnaments, KolamStrip, PetalRain } from "./Ornaments";
 type Settings = Record<string, string | undefined>;
 
 const ease = REVEAL_EASE;
-const FALLBACK_HERO_VIDEO = "/hero/hf_20261225_105051_13281d5f-d5ad-4ef3-bc68-6e0bf1517e14.mp4";
 
 function DecorativeCorners() {
   return <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
@@ -40,7 +39,7 @@ export default function Hero({ settings }: { settings: Settings }) {
   const [inView, setInView] = useState(true);
   const tone: "light" | "dark" = settings.heroTone === "dark" ? "dark" : "light";
   const dark = tone === "dark";
-  const videoSource = (isMobile && settings.heroVideoMobile) || settings.heroVideo || FALLBACK_HERO_VIDEO;
+  const videoSource = isMobile ? settings.heroVideoMobile : settings.heroVideo;
   const shouldPlay = Boolean(videoSource && !reducedMotion && !saveData && inView && tabVisible);
 
   useEffect(() => {
