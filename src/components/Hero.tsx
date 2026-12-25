@@ -7,6 +7,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import Nav from "./Nav";import {useMotionOK} from "@/lib/useMotionOK";import {REVEAL_EASE} from "@/lib/motion";
+import LotusLine from "./LotusLine";
+import { CornerOrnaments, KolamStrip, PetalRain } from "./Ornaments";
 
 type Settings = Record<string, string | undefined>;
 
@@ -92,11 +94,16 @@ export default function Hero({ settings }: { settings: Settings }) {
   return <>
     <HomeReloadPreloader />
     <section ref={sectionRef} aria-label="Niaa Boutique" data-bg-scene="#FBF6EE" className={`relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden ${dark ? "text-pearl" : "text-plum"}`}>
-      <div aria-hidden="true" data-hero-depth="0.2" data-hero-mouse="0.2" className={`hero-background absolute inset-0 z-0 origin-center ${!reducedMotion ? "animate-hero-kenburns" : ""}`} style={{ animationPlayState: inView && tabVisible ? "running" : "paused", transform: "scale(1)", transition: "transform 1.4s cubic-bezier(.22,1,.36,1)" }}>
-        <div className="atelier-surface absolute inset-0" />
-        {shouldPlay && <video ref={videoRef} key={videoSource} aria-hidden="true" tabIndex={-1} className="absolute inset-0 h-full w-full object-cover" src={videoSource} poster={settings.heroImage} muted loop playsInline autoPlay preload="auto" />}
+      <div aria-hidden="true" data-hero-depth="0.2" data-hero-mouse="0.2" className={`hero-background absolute inset-0 z-0 origin-center ${!reducedMotion ? "animate-hero-kenburns" : ""}`} style={{ animationPlayState: inView && tabVisible ? "running" : "paused", transform: "scale(1)", filter: focusPull ? "blur(0px) brightness(1)" : "blur(24px) brightness(.4)", transition: "filter 2.4s cubic-bezier(.22,1,.36,1), transform 1.4s cubic-bezier(.22,1,.36,1)" }}>
+        {settings.heroImage ? <img src={settings.heroImage} alt="" width="2400" height="1600" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <div className="atelier-surface absolute inset-0" />}
+        {shouldPlay && <video ref={videoRef} key={videoSource} aria-hidden="true" tabIndex={-1} className="absolute inset-0 h-full w-full object-cover" src={videoSource} poster={settings.heroImage} muted loop playsInline preload="metadata" />}
+        <div aria-hidden="true" className="absolute inset-0 opacity-[.04] mix-blend-multiply" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E\")" }} />
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,rgba(59,19,48,.18)_100%)]" />
       </div>
-      <div aria-hidden="true" className="hero-veil pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-plum/35 via-transparent to-plum/25" />
+      <div aria-hidden="true" className={`hero-veil absolute inset-0 z-[1] ${dark ? "bg-plum/55" : "bg-pearl/70"}`} />
+      <LotusLine depth="0.35" className="absolute left-1/2 top-1/2 z-[1] w-[min(76vw,900px)] -translate-x-1/2 -translate-y-1/2 mix-blend-multiply" />
+      <CornerOrnaments />
+      <PetalRain count={10} />
       <motion.div className="hero-copy relative z-[2] mx-auto flex min-h-[100svh] w-full max-w-[1500px] flex-col items-center justify-center px-5 pb-20 pt-28 text-center sm:px-8 sm:pt-32" animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, ease }}>
         <motion.div animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition={{ duration: .7, delay: .04 }} className="mb-5 flex items-center gap-3 text-[10px] font-medium uppercase sm:mb-7 sm:gap-4 sm:text-xs">
           <span aria-hidden="true" className="h-px w-8 bg-gradient-to-r from-transparent to-gold sm:w-14"/><p className={`${dark ? "text-lightGold" : "text-deepGold"} ${lang === "ta" ? "tracking-normal font-[var(--tamil)]" : "tracking-[.3em]"}`}>{lang === "ta" ? "சென்னையின் கைவினை, உங்களுக்காக" : "Chennai craftsmanship, made personal"}</p><span aria-hidden="true" className="h-px w-8 bg-gradient-to-l from-transparent to-gold sm:w-14"/>
@@ -117,6 +124,8 @@ export default function Hero({ settings }: { settings: Settings }) {
       <div aria-hidden="true" className={`absolute bottom-5 left-1/2 z-[3] flex -translate-x-1/2 flex-col items-center gap-2 text-[9px] uppercase tracking-[.24em] ${dark ? "text-pearl/80" : "text-plum/75"}`}>
         <span>Scroll</span><span className="h-7 w-px origin-top animate-scroll-cue bg-[#D4B77A]" />
       </div>
+      <KolamStrip className="absolute inset-x-0 bottom-0 z-[10]" />
+
     </section>
     <Nav visible tone={tone} whatsapp={settings.whatsapp} shippingThreshold={settings.shippingThreshold} />
   </>;
