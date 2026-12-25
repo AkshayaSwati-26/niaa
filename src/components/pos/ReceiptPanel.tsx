@@ -20,7 +20,7 @@ export default function ReceiptPanel({ sale, onNew }: { sale: Sale; onNew: () =>
       <button className={secondary} onClick={onNew}>New bill</button>
     </div>
     <div className={"pos-printable mx-auto mt-4 border border-[#4A1230]/15 p-4 " + (format === "a4" ? "max-w-3xl" : format === "58" ? "max-w-[58mm]" : "max-w-[80mm]")}>
-      <img src="/brand/niaa-glossy.webp" alt="" className="mx-auto h-12 w-20 object-contain" />
+      <img src="/brand/niaa-rose-gold.webp" alt="" className="mx-auto h-12 w-20 object-contain" />
       <h3 className="text-center font-serif text-3xl">{snapshot?.supplier.name || "Niaa Boutique"}</h3>
       <p className="text-center text-xs">{snapshot?.supplier.address}</p>
       <p className="text-center text-xs">{snapshot?.supplier.gstin && "GSTIN " + snapshot.supplier.gstin}</p>

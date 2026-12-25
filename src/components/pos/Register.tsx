@@ -118,7 +118,7 @@ export default function Register({ staffName }: { staffName: string }) {
   });
   return <main className="min-h-screen bg-[#FBF6EE] p-4 text-[#4A1230] md:p-6">
     <header className="mb-4 flex flex-wrap items-center gap-3 border-b border-[#4A1230]/15 pb-4">
-      <img src="/brand/niaa-glossy.webp" alt="Niaa" className="h-12 w-20 object-contain" />
+      <img src="/brand/niaa-rose-gold.webp" alt="Niaa" className="h-12 w-20 object-contain" />
       <div className="mr-auto"><p className="text-xs uppercase tracking-widest">Counter register</p><h1 className="font-serif text-3xl">Point of sale</h1></div>
       <span className="rounded-full bg-[#F4D3D6] px-3 py-2 text-sm">{shift ? "Shift open" : "Shift closed"} · {staffName}</span>
       <span className={online ? "text-sm text-[#0E5A4A]" : "text-sm text-[#84264c]"}>{online ? "Online" : "Offline"}</span>
