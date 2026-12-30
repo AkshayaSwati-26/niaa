@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import HomeReloadPreloader from "./HomeReloadPreloader";
 import Nav from "./Nav";
 import { PetalRain } from "./Ornaments";
@@ -11,6 +12,7 @@ const HERO_IMAGE = "/hero/radiant-lotus-bridal-dream.webp";
 const HERO_VIDEO = "/hero/hf_20261230_084205_cad06f2d-5beb-4f96-87d8-d4e5ecf26fb7.mp4";
 
 export default function Hero({ settings }: { settings: Settings }) {
+  const [videoEnded, setVideoEnded] = useState(false);
   const reducedMotion = useReducedMotion();
   const entrance = reducedMotion ? { duration: 0 } : { duration: 0.95, ease: REVEAL_EASE };
   const tone: "light" | "dark" = settings.heroTone === "dark" ? "dark" : "light";
@@ -22,14 +24,14 @@ export default function Hero({ settings }: { settings: Settings }) {
         aria-hidden="true"
         autoPlay
         muted
-        loop
         playsInline
         preload="auto"
         poster={HERO_IMAGE}
         src={HERO_VIDEO}
+        onEnded={() => setVideoEnded(true)}
         className="absolute inset-0 z-0 h-full w-full object-cover object-center"
       />
-      <PetalRain count={8} />
+      <PetalRain count={8} enabled={videoEnded} repeat={false} />
 
       <motion.div
         className="relative z-[2] mx-auto flex min-h-[100svh] w-full max-w-[1500px] items-center px-6 pb-24 pt-36 sm:px-10 md:px-16 lg:px-20"
