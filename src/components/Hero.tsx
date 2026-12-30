@@ -1,18 +1,15 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
 import HomeReloadPreloader from "./HomeReloadPreloader";
 import Nav from "./Nav";
 import { PetalRain } from "./Ornaments";
 import { REVEAL_EASE } from "@/lib/motion";
 
 type Settings = Record<string, string | undefined>;
-const HERO_IMAGE = "/hero/radiant-lotus-bridal-dream.webp";
-const HERO_VIDEO = "/hero/hf_20261230_084205_cad06f2d-5beb-4f96-87d8-d4e5ecf26fb7.mp4";
+const HERO_IMAGE = "/hero/Elegant%20Indian%20Bridal%20Lotus%20Glow.png";
 
 export default function Hero({ settings }: { settings: Settings }) {
-  const [videoEnded, setVideoEnded] = useState(false);
   const reducedMotion = useReducedMotion();
   const entrance = reducedMotion ? { duration: 0 } : { duration: 0.95, ease: REVEAL_EASE };
   const tone: "light" | "dark" = settings.heroTone === "dark" ? "dark" : "light";
@@ -20,18 +17,17 @@ export default function Hero({ settings }: { settings: Settings }) {
   return <>
     <HomeReloadPreloader />
     <section aria-label="Niaa Boutique" className="relative isolate flex min-h-[100svh] items-center overflow-hidden text-plum">
-      <video
+      <img
         aria-hidden="true"
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        poster={HERO_IMAGE}
-        src={HERO_VIDEO}
-        onEnded={() => setVideoEnded(true)}
+        alt=""
+        src={HERO_IMAGE}
+        width="1672"
+        height="941"
+        fetchPriority="high"
+        decoding="async"
         className="absolute inset-0 z-0 h-full w-full object-cover object-center"
       />
-      <PetalRain count={8} enabled={videoEnded} repeat={false} />
+      <PetalRain count={10} />
 
       <motion.div
         className="relative z-[2] mx-auto flex min-h-[100svh] w-full max-w-[1500px] items-center px-6 pb-24 pt-36 sm:px-10 md:px-16 lg:px-20"
@@ -52,9 +48,9 @@ export default function Hero({ settings }: { settings: Settings }) {
             initial={reducedMotion ? false : { opacity: 0, y: 22, filter: "blur(8px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ ...entrance, delay: reducedMotion ? 0 : 0.48 }}
-            className="lux-heading max-w-[13ch] font-serif text-[clamp(3rem,7.2vw,6.9rem)] font-light leading-[.91] tracking-[-.035em] drop-shadow-[0_2px_16px_rgba(255,248,240,.28)]"
+            className="lux-heading max-w-[15ch] font-serif text-[clamp(2.8rem,5.5vw,5.3rem)] font-light italic leading-[.96] tracking-[-.025em] drop-shadow-[0_2px_16px_rgba(255,248,240,.3)]"
           >
-            Designed with you. <span className="shimmer italic">Embroidered by hand.</span>
+            Designed with you. <span className="shimmer block">Embroidered by hand.</span>
           </motion.h1>
           <motion.p
             initial={reducedMotion ? false : { opacity: 0, y: 16 }}
